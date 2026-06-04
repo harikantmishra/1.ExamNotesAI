@@ -1,6 +1,13 @@
 import UserModel from "../models/user.model.js"
 import { getToken, getRefreshToken, verifyRefreshToken } from "../utils/token.js"
 
+const authCookieOptions = {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    path: "/",
+}
+
 export const googleAuth = async (req,res) => {
 
     try {
@@ -19,17 +26,13 @@ export const googleAuth = async (req,res) => {
         await user.save()
         
         res.cookie("token", accessToken, {
-            httpOnly: true,
-            secure: true,
-            sameSite: "none",
+            ...authCookieOptions,
             maxAge: 15 * 60 * 1000 // 15 minutes
         })
         
         res.cookie("refreshToken", refreshToken, {
-            httpOnly: true,
-            secure: false,
-            sameSite: "none",
-            maxAge: 7 * 24 * 60 * 60 * 1000 
+            ...authCookieOptions,
+            maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
         })
         
         return res.status(200).json(user)
@@ -60,9 +63,7 @@ export const refreshAccessToken = async (req, res) => {
         const newAccessToken = await getToken(user._id)
         
         res.cookie("token", newAccessToken, {
-            httpOnly: true,
-            secure: false,
-            sameSite: "strict",
+            ...authCookieOptions,
             maxAge: 15 * 60 * 1000 // 15 minutes
         })
         
@@ -87,17 +88,8 @@ export const logout = async (req,res) => {
             )
         }
         
-        res.clearCookie("token", {
-            httpOnly: true,
-            secure: false,
-            sameSite: "strict",
-        })
-        
-        res.clearCookie("refreshToken", {
-            httpOnly: true,
-            secure: false,
-            sameSite: "strict",
-        })
+        res.clearCookie("token", authCookieOptions)
+        res.clearCookie("refreshToken", authCookieOptions)
         
         return res.status(200).json({message: "Logout Successfully"})
     }

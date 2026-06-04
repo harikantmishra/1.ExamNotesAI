@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import axios from "axios";
-import { serverUrl } from "../App";
+import { createCreditOrder } from "../services/api";
 
 function Pricing() {
   const navigate = useNavigate();
@@ -60,22 +59,14 @@ function Pricing() {
       setPaying(true);
       setPayingAmount(amount);
 
-      const result = await axios.post(serverUrl + "/api/credit/order",{amount},
-      {withCredentials:true})
+      const result = await createCreditOrder(amount)
 
-      if(result.data.url){
-        window.location.href = result.data.url
+      if (result.url) {
+        window.location.href = result.url
+        return
       }
 
-      setPaying(false)
-
-      // API Call Here
-      // const res = await axios.post(...)
-
-      setTimeout(() => {
-        setPaying(false);
-        setPayingAmount(null);
-      }, 2000);
+      throw new Error("No checkout URL returned")
     } catch (error) {
       console.log(error);
       setPaying(false);

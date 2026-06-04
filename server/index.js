@@ -9,6 +9,7 @@ import cors from "cors";
 import userRouter from "./routes/userRoute.js";
 import creditRouter from "./routes/creditsRoute.js";
 import { stripeWebhook } from "./controllers/creditsController.js";
+import { clientUrl } from "./config.js";
 dotenv.config();
 
 const app = express();
@@ -20,7 +21,7 @@ app.post(
 );
 app.use(
   cors({
-    origin: "https://one-examnotesaiclient-cce7.onrender.com",
+    origin: clientUrl,
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   }),

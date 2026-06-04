@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import UserModel from "../models/user.model.js";
+import { clientUrl } from "../config.js";
 import dotenv from "dotenv"
 dotenv.config() 
 
@@ -27,8 +28,8 @@ export const createCreditsOrder = async (req, res) => {
             mode: "payment",
             payment_method_types: ["card"],
 
-            success_url: `${process.env.CLIENT_URL}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
-            cancel_url: `${process.env.CLIENT_URL}/payment-failed`,
+            success_url: `${clientUrl}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
+            cancel_url: `${clientUrl}/payment-failed`,
 
             line_items: [
                 {

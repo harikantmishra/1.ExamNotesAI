@@ -1,10 +1,11 @@
 import axios from "axios"
 
 import { setUserData } from "../Redux/userSlice"
+import { serverUrl } from "../config"
 
 // Create axios instance with credentials
 const axiosInstance = axios.create({
-  baseURL: "http://localhost:8000",
+  baseURL: serverUrl,
   withCredentials: true,
 })
 
@@ -51,6 +52,18 @@ export const generateNotes = async (payload) => {
     payload
   )
 
+  return result.data
+}
+
+export const createCreditOrder = async (amount) => {
+  const result = await axiosInstance.post("/api/credit/order", { amount })
+  return result.data
+}
+
+export const confirmPayment = async (sessionId) => {
+  const result = await axiosInstance.get("/api/credit/confirm", {
+    params: { session_id: sessionId },
+  })
   return result.data
 }
 

@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { FiCheckCircle } from "react-icons/fi";
-import { getCurrentUser } from "../services/api";
+import { confirmPayment, getCurrentUser } from "../services/api";
 import { useDispatch } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import axios from "axios";
-import { serverUrl } from "../App";
 
 function PaymentSuccess() {
     const dispatch = useDispatch();
@@ -21,10 +19,7 @@ function PaymentSuccess() {
             try {
                 if (sessionId) {
                     setStatus("Confirming payment with Stripe...");
-                    await axios.get(`${serverUrl}/api/credit/confirm`, {
-                        params: { session_id: sessionId },
-                        withCredentials: true,
-                    });
+                    await confirmPayment(sessionId);
                 }
 
                 setStatus("Refreshing your account...");
