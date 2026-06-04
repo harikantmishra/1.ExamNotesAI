@@ -10,7 +10,7 @@ import Pricing from "./pages/pricing";
 import PaymentSuccess from "./pages/paymentSuccess";
 import PaymentFailed from "./pages/paymentFailed";
 
-export const serverUrl = "http://localhost:8000";
+export const serverUrl = "https://one-examnotesaiserver-xzng.onrender.com";
 
 function App() {
   const dispatch = useDispatch();
