@@ -2,9 +2,21 @@
 
 import jwt from "jsonwebtoken";
 
+const getAccessToken = (req) => {
+  const cookieToken = req.cookies?.token;
+  if (cookieToken) return cookieToken;
+
+  const authHeader = req.headers.authorization;
+  if (authHeader?.startsWith("Bearer ")) {
+    return authHeader.slice(7);
+  }
+
+  return null;
+};
+
 const isAuth = (req, res, next) => {
   try {
-    const { token } = req.cookies;
+    const token = getAccessToken(req);
 
     if (!token) return res.status(401).json({ message: "Token is not found" });
 

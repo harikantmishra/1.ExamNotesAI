@@ -4,6 +4,8 @@ import { useDispatch } from "react-redux";
 import logo from "../assets/logo.png";
 import axios from "axios";
 import { serverUrl } from "../App";
+import { clearAccessToken } from "../services/api";
+import { getAccessToken } from "../services/authTokens";
 import { setUserData } from "../Redux/userSlice";
 import { signOut } from "firebase/auth";
 import { auth } from "../utils/firebase";
@@ -17,9 +19,15 @@ function Footer() {
   const handleSignOut = async()=>{
         try {
             await Promise.allSettled([
-                axios.get(serverUrl+ "/api/auth/logout",{withCredentials:true}),
+                axios.get(serverUrl+ "/api/auth/logout",{
+                    withCredentials:true,
+                    headers: getAccessToken()
+                        ? { Authorization: `Bearer ${getAccessToken()}` }
+                        : {},
+                }),
                 signOut(auth),
             ])
+            clearAccessToken()
             dispatch(setUserData(null));
             navigate("/auth")
             

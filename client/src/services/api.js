@@ -2,45 +2,40 @@ import axios from "axios"
 
 import { setUserData } from "../Redux/userSlice"
 import { serverUrl } from "../config"
+import {
+  clearAccessToken,
+  getAccessToken,
+  hasAccessToken,
+  setAccessToken,
+} from "./authTokens"
 
-// Create axios instance with credentials
-const axiosInstance = axios.create({
+export { clearAccessToken, setAccessToken }
+
+export const axiosInstance = axios.create({
   baseURL: serverUrl,
   withCredentials: true,
 })
 
-// Response interceptor to handle token refresh
-axiosInstance.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    const originalRequest = error.config
-
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true
-
-      try {
-        // Try to refresh the token
-        await axiosInstance.get("/api/auth/refresh")
-        // Retry original request
-        return axiosInstance(originalRequest)
-      } catch (refreshError) {
-        // Refresh failed, redirect to login
-        window.location.href = "/auth"
-        return Promise.reject(refreshError)
-      }
-    }
-
-    return Promise.reject(error)
+axiosInstance.interceptors.request.use((config) => {
+  const token = getAccessToken()
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
   }
-)
+  return config
+})
 
 export const getCurrentUser = async (dispatch) => {
+  if (!hasAccessToken()) {
+    dispatch(setUserData(null))
+    return null
+  }
+
   try {
     const result = await axiosInstance.get("/api/user/currentuser")
     dispatch(setUserData(result.data))
     return result.data
-  } catch (error) {
-    console.log(error)
+  } catch {
+    clearAccessToken()
     dispatch(setUserData(null))
     return null
   }

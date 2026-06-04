@@ -28,10 +28,6 @@ const UserSchema = new mongoose.Schema({
         type: [String],
         default: [],
     },
-    refreshTokens: {
-        type: [String],
-        default: [],
-    }
 
 },{timestamps:true})
 

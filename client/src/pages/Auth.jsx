@@ -8,6 +8,7 @@ import { useNavigate } from "react-router-dom";
 import { setUserData } from "../Redux/userSlice";
 import { auth,provider } from "../utils/firebase";
 import { serverUrl } from "../App";
+import { setAccessToken } from "../services/api";
 function Auth() {
     const navigate = useNavigate();
     const dispatch = useDispatch();
@@ -48,7 +49,9 @@ function Auth() {
         const result = await axios.post(serverUrl + "/api/auth/google",{name,email},{
           withCredentials:true,
         })
-        dispatch(setUserData(result.data));
+        const { accessToken, ...user } = result.data
+        setAccessToken(accessToken)
+        dispatch(setUserData(user));
         navigate("/");
 
 

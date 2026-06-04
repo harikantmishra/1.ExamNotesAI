@@ -1,10 +1,8 @@
-﻿import axios from "axios";
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { useNavigate } from "react-router-dom";
-import { serverUrl } from "../App";
 import Navbar from "../components/Navbar";
-import { downloadPdf } from "../services/api";
+import { axiosInstance, downloadPdf } from "../services/api";
 
 function History() {
   const navigate = useNavigate();
@@ -19,11 +17,7 @@ function History() {
     const fetchNotes = async () => {
       try {
         setLoading(true);
-        const res = await axios.post(
-          serverUrl + "/api/notes/getnotes",
-          {},
-          { withCredentials: true }
-        );
+        const res = await axiosInstance.post("/api/notes/getnotes", {});
 
         const list = Array.isArray(res.data) ? res.data : [];
         setNotes(list);
@@ -47,11 +41,7 @@ function History() {
     const fetchNoteDetail = async () => {
       try {
         setDetailLoading(true);
-        const res = await axios.post(
-          `${serverUrl}/api/notes/${selectedNoteId}`,
-          {},
-          { withCredentials: true }
-        );
+        const res = await axiosInstance.post(`/api/notes/${selectedNoteId}`, {});
 
         setSelectedNote({ _id: selectedNoteId, ...res.data });
       } catch (err) {
