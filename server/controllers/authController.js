@@ -22,6 +22,7 @@ export const googleAuth = async (req,res) => {
             httpOnly: true,
             secure: true,
             sameSite: "none",
+            path:"/",
             maxAge: 15 * 60 * 1000 // 15 minutes
         })
         
@@ -29,6 +30,7 @@ export const googleAuth = async (req,res) => {
             httpOnly: true,
             secure: false,
             sameSite: "strict",
+                 path:"/",
             maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
         })
         
