@@ -113,7 +113,7 @@ export const stripeWebhook = async (req, res) => {
                 },
             },
             {
-                new: true,
+                returnDocument: 'after',
             }
         );
 
@@ -173,7 +173,7 @@ export const confirmCheckoutSession = async (req, res) => {
                 },
             },
             {
-                new: true,
+                returnDocument: 'after',
             }
         );
 
